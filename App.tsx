@@ -44,6 +44,20 @@ const App: React.FC = () => {
     setCardState(prev => ({ ...prev, [name]: value }));
   };
 
+  // Handle File Upload
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        if (typeof reader.result === 'string') {
+          setCardState(prev => ({ ...prev, bgUrl: reader.result as string }));
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
   // --- Drag & Resize Logic ---
   
   // Unified logic to start dragging (shared by mouse and touch)
@@ -100,9 +114,6 @@ const App: React.FC = () => {
       } 
       else {
         // Resize Logic
-        // Calculate new dimensions based on direction
-        // For symmetric resizing around center, dragging an edge by delta increases width by delta * 2
-        
         let widthChange = 0;
         let heightChange = 0;
         
@@ -322,16 +333,37 @@ const App: React.FC = () => {
         {/* 1. Background Section */}
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">1. 背景設定</h2>
-          <div className="space-y-2">
-             <label className="text-xs text-slate-500">圖片網址</label>
-             <input
-              type="text"
-              name="bgUrl"
-              value={cardState.bgUrl}
-              onChange={handleInputChange}
-              className="w-full p-2 bg-slate-700 text-white border border-slate-600 rounded text-sm focus:ring-2 focus:ring-indigo-500 outline-none placeholder-slate-400"
-              placeholder="https://..."
-            />
+          <div className="space-y-3">
+             <div>
+                <label className="text-xs text-slate-500 block mb-1">圖片網址</label>
+                <input
+                  type="text"
+                  name="bgUrl"
+                  value={cardState.bgUrl}
+                  onChange={handleInputChange}
+                  onFocus={() => setCardState(prev => ({ ...prev, bgUrl: '' }))}
+                  className="w-full p-2 bg-slate-700 text-white border border-slate-600 rounded text-sm focus:ring-2 focus:ring-indigo-500 outline-none placeholder-slate-400"
+                  placeholder="https://..."
+                />
+             </div>
+             
+             <div className="relative flex items-center py-1">
+                <div className="flex-grow border-t border-slate-200"></div>
+                <span className="flex-shrink-0 mx-2 text-xs text-slate-400">或</span>
+                <div className="flex-grow border-t border-slate-200"></div>
+             </div>
+
+             <div>
+                <label className="block w-full cursor-pointer bg-slate-100 hover:bg-slate-200 text-slate-600 border border-slate-300 border-dashed rounded-lg p-3 text-center transition-colors">
+                    <span className="text-sm flex items-center justify-center gap-2">
+                       <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                       </svg>
+                       上傳背景圖片
+                    </span>
+                    <input type="file" accept="image/*" onChange={handleFileUpload} className="hidden" />
+                </label>
+             </div>
           </div>
         </section>
 
@@ -339,7 +371,28 @@ const App: React.FC = () => {
         <section className="space-y-3">
           <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">2. 內容設定</h2>
           <div>
-             <label className="text-xs text-slate-500 block mb-1">文字內容</label>
+             <div className="flex justify-between items-end mb-2">
+               <label className="text-xs text-slate-500">文字內容</label>
+               
+               {/* Color Picker Box */}
+               <div className="flex items-center gap-2" title="調整文字顏色">
+                  <span className="text-xs text-slate-500">顏色</span>
+                  <div className="relative w-6 h-6 rounded shadow-sm border border-slate-300 overflow-hidden cursor-pointer ring-1 ring-slate-200 hover:ring-indigo-400 transition-all">
+                    <div 
+                      className="w-full h-full absolute inset-0 z-0" 
+                      style={{ backgroundColor: cardState.textColor }}
+                    />
+                    <input
+                      type="color"
+                      name="textColor"
+                      value={cardState.textColor}
+                      onChange={handleInputChange}
+                      className="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10"
+                    />
+                  </div>
+               </div>
+             </div>
+
             <textarea
               name="content"
               value={cardState.content}
@@ -351,28 +404,14 @@ const App: React.FC = () => {
           </div>
         </section>
 
-        {/* 3. Style Section */}
+        {/* 3. Guide Section */}
         <section className="space-y-4">
-          <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">3. 樣式調整</h2>
+          <h2 className="text-sm font-semibold text-slate-900 uppercase tracking-wide">3. 操作說明</h2>
           <p className="text-xs text-indigo-600 bg-indigo-50 p-3 rounded leading-relaxed border border-indigo-100">
-            💡 <b>操作說明：</b><br/>
             • <b>拖曳中間</b>：移動位置<br/>
             • <b>拖曳角落</b>：縮放大小 (調整字體)<br/>
             • <b>拖曳邊框</b>：調整寬高 (文字換行)
           </p>
-          
-          <div>
-            <label className="text-xs text-slate-500 block mb-1">文字顏色</label>
-            <div className="flex items-center gap-2">
-              <input
-                type="color"
-                name="textColor"
-                value={cardState.textColor}
-                onChange={handleInputChange}
-                className="h-10 w-full rounded cursor-pointer border-0 p-0"
-              />
-            </div>
-          </div>
         </section>
 
         {/* 4. Action */}
